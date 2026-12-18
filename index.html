@@ -58,6 +58,11 @@ p { margin: 0; white-space: pre-wrap; }
     <h2>関連サイト</h2>
     <div class="links" id="links"></div>
   </section>
+
+  <section class="card">
+    <h2>作った曲</h2>
+    <div class="links" id="songs"></div>
+  </section>
 </div>
 
 <script>
@@ -69,7 +74,8 @@ const DATA = {
   "photoFile": "assets/383217cd19ee5d78a30aa803911bf419.png",
   "bgFile": "assets/d4147f3f48656dfface3e9b77bbfce59.png",
   "bgColor": "#ff0000",
-  "links": [{ "label": "https://flat.io/@ffffut", "url": "" }]
+  "links": [{ "label": "https://flat.io/@ffffut", "url": "" }],
+  "songs": []
 };
 
 function applyBg(d) {
@@ -111,6 +117,27 @@ function render(d) {
     const p = document.createElement("p");
     p.className = "hint"; p.textContent = "関連サイトはまだありません";
     lv.append(p);
+  }
+
+  const sv = document.getElementById("songs");
+  sv.replaceChildren();
+  (d.songs || []).forEach((s) => {
+    const row = document.createElement("div");
+    const t = document.createElement(/^https:\/\//.test(s.url || "") ? "a" : "span");
+    t.textContent = s.title;
+    if (t.tagName === "A") { t.href = s.url; t.target = "_blank"; t.rel = "noopener"; }
+    row.append(t);
+    if (s.memo) {
+      const m = document.createElement("span");
+      m.className = "hint"; m.textContent = "　" + s.memo;
+      row.append(m);
+    }
+    sv.append(row);
+  });
+  if (!(d.songs || []).length) {
+    const p = document.createElement("p");
+    p.className = "hint"; p.textContent = "作った曲はまだありません";
+    sv.append(p);
   }
 }
 
