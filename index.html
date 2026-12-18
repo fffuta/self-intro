@@ -37,6 +37,10 @@ p { margin: 0; white-space: pre-wrap; }
 .links { display: flex; flex-direction: column; gap: 6px; }
 .links a { color: var(--accent); word-break: break-all; }
 .hint { font-size: 13px; color: var(--muted); }
+.songView { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.jacket { width: 96px; height: 96px; border-radius: 8px; object-fit: cover; flex: none; background: var(--line); }
+.songBody { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 180px; }
+.songBody audio { width: 100%; max-width: 100%; }
 </style>
 </head>
 <body>
@@ -122,17 +126,31 @@ function render(d) {
   const sv = document.getElementById("songs");
   sv.replaceChildren();
   (d.songs || []).forEach((s) => {
-    const row = document.createElement("div");
+    const card = document.createElement("div");
+    card.className = "songView";
+    if (s.jacketFile) {
+      const img = document.createElement("img");
+      img.className = "jacket"; img.src = s.jacketFile; img.alt = (s.title || "") + " のジャケット";
+      card.append(img);
+    }
+    const body = document.createElement("div");
+    body.className = "songBody";
     const t = document.createElement(/^https:\/\//.test(s.url || "") ? "a" : "span");
-    t.textContent = s.title;
+    t.textContent = s.title || "（無題）";
     if (t.tagName === "A") { t.href = s.url; t.target = "_blank"; t.rel = "noopener"; }
-    row.append(t);
+    body.append(t);
     if (s.memo) {
       const m = document.createElement("span");
-      m.className = "hint"; m.textContent = "　" + s.memo;
-      row.append(m);
+      m.className = "hint"; m.textContent = s.memo;
+      body.append(m);
     }
-    sv.append(row);
+    if (s.audioFile) {
+      const au = document.createElement("audio");
+      au.controls = true; au.preload = "none"; au.src = s.audioFile;
+      body.append(au);
+    }
+    card.append(body);
+    sv.append(card);
   });
   if (!(d.songs || []).length) {
     const p = document.createElement("p");
